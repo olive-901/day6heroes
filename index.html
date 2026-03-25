@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY6 & Xdinary Heroes — Studio J Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --d6: #4d7fff;
+  --d6-bright: #7aa3ff;
+  --d6-light: #e8eeff;
+  --xh: #00e8aa;
+  --xh-bright: #44ffcc;
+  --xh-light: #e0faf4;
+  --bg: #080810;
+  --bg2: #0e0e18;
+  --bg3: #161624;
+  --fg: #f4f4ff;
+  --fg2: #c8c8e0;
+  --fg3: #8888aa;
+  --border: rgba(255,255,255,0.10);
+  --border2: rgba(255,255,255,0.18);
+  --font-display: 'Black Han Sans', sans-serif;
+  --font-body: 'Noto Sans KR', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: .5;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--d6); border-radius: 2px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 3rem;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  letter-spacing: .15em;
+  color: var(--fg2);
+}
+.nav-logo span { color: var(--d6); }
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+.nav-links a {
+  font-size: .78rem;
+  font-family: var(--font-mono);
+  letter-spacing: .1em;
+  color: var(--fg2);
+  text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--fg); }
+.nav-badge {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  padding: 3px 10px;
+  border: 1px solid var(--d6);
+  color: var(--d6);
+  border-radius: 2px;
+  letter-spacing: .1em;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 8rem 3rem 4rem;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+}
+
+.hero-glow-d6 {
+  position: absolute;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(77,127,255,.28) 0%, rgba(77,127,255,.08) 45%, transparent 70%);
+  top: 10%; left: -10%;
+  animation: pulse 5s ease-in-out infinite;
+}
+.hero-glow-xh {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,232,170,.22) 0%, rgba(0,232,170,.06) 45%, transparent 70%);
+  top: 5%; right: -8%;
+  animation: pulse 5s ease-in-out infinite 1s;
+}
+.hero-glow-mid {
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(120,80,255,.12) 0%, transparent 70%);
+  top: 40%; left: 30%;
+  animation: pulse 7s ease-in-out infinite .5s;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: .65; }
+}
+
+.hero-inner {
+  position: relative;
+  text-align: center;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .25em;
+  color: var(--fg3);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  width: 40px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--d6-bright));
+}
+.hero-eyebrow::after {
+  background: linear-gradient(90deg, var(--xh-bright), transparent);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  line-height: 1;
+  letter-spacing: -.02em;
+  margin-bottom: 1.5rem;
+}
+.hero-title .d6 {
+  color: var(--d6-bright);
+  text-shadow: 0 0 60px rgba(77,127,255,.5), 0 0 120px rgba(77,127,255,.2);
+}
+.hero-title .amp {
+  color: var(--fg3);
+  font-size: .6em;
+  margin: 0 .15em;
+  vertical-align: middle;
+}
+.hero-title .xh {
+  color: var(--xh-bright);
+  text-shadow: 0 0 60px rgba(0,232,170,.4), 0 0 120px rgba(0,232,170,.15);
+}
+
+.hero-sub {
+  font-size: 1rem;
+  color: var(--fg2);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.8;
+}
+
+.hero-tags {
+  display: flex;
+  gap: .6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+.tag {
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .08em;
+  padding: 5px 12px;
+  border: 1px solid rgba(255,255,255,.15);
+  color: var(--fg2);
+  border-radius: 2px;
+  transition: all .25s;
+}
+.tag:hover {
+  border-color: var(--d6-bright);
+  color: var(--d6-bright);
+  box-shadow: 0 0 12px rgba(77,127,255,.3);
+  background: rgba(77,127,255,.08);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  color: var(--fg2);
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  letter-spacing: .15em;
+  animation: float 2s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-6px)} }
+.hero-scroll::after {
+  content: '';
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--fg3), transparent);
+}
+
+/* ── SECTION COMMONS ── */
+section { position: relative; z-index: 1; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  margin-bottom: 3.5rem;
+}
+.section-num {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--fg2);
+  letter-spacing: .1em;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.1;
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border2), transparent);
+}
+
+/* ── SECTION ACCENT BACKGROUNDS ── */
+.profile-section {
+  padding: 8rem 0;
+  background:
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 50%, var(--bg) 100%);
+  position: relative;
+}
+.profile-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0px, transparent 40px,
+    rgba(77,127,255,.018) 40px, rgba(77,127,255,.018) 41px
+  );
+  pointer-events: none;
+}
+
+.stats-section {
+  padding: 8rem 0;
+  position: relative;
+}
+.stats-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(77,127,255,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.compare-section {
+  padding: 8rem 0;
+  background: var(--bg2);
+  position: relative;
+}
+.compare-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 40% at 80% 50%, rgba(0,232,170,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.concert-section {
+  padding: 8rem 0;
+  position: relative;
+}
+.concert-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px, transparent 80px,
+    rgba(255,255,255,.012) 80px, rgba(255,255,255,.012) 81px
+  );
+  pointer-events: none;
+}
+
+.promo-section {
+  padding: 8rem 0;
+  background: var(--bg2);
+  position: relative;
+}
+.promo-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 20% 50%, rgba(77,127,255,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.outlook-section {
+  padding: 8rem 0;
+  position: relative;
+}
+.outlook-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(120,80,255,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.profile-card {
+  background: var(--bg3);
+  padding: 3.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s, box-shadow .3s;
+}
+.profile-card:hover { transform: translateY(-6px); }
+.profile-card.d6:hover { box-shadow: 0 20px 60px rgba(77,127,255,.18), 0 0 0 1px rgba(77,127,255,.2); }
+.profile-card.xh:hover { box-shadow: 0 20px 60px rgba(0,232,170,.15), 0 0 0 1px rgba(0,232,170,.18); }
+.profile-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.profile-card.d6::before { background: linear-gradient(90deg, var(--d6), var(--d6-bright), #a0c0ff); }
+.profile-card.xh::before { background: linear-gradient(90deg, #00aa80, var(--xh), var(--xh-bright)); }
+
+/* scan-line accent inside card */
+.profile-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg, transparent, transparent 3px, rgba(255,255,255,.008) 3px, rgba(255,255,255,.008) 4px
+  );
+  pointer-events: none;
+}
+
+.profile-card .accent-number {
+  font-family: var(--font-display);
+  font-size: 7rem;
+  line-height: 1;
+  position: absolute;
+  right: 2rem;
+  top: 2rem;
+  opacity: .07;
+}
+.profile-card.d6 .accent-number { color: var(--d6-bright); }
+.profile-card.xh .accent-number { color: var(--xh-bright); }
+
+.profile-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .15em;
+  padding: 4px 12px;
+  border-radius: 2px;
+  margin-bottom: 1.5rem;
+}
+.d6 .profile-badge { background: rgba(77,127,255,.18); color: var(--d6-bright); border: 1px solid rgba(77,127,255,.35); }
+.xh .profile-badge { background: rgba(0,232,170,.13); color: var(--xh-bright); border: 1px solid rgba(0,232,170,.28); }
+
+.profile-name {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  margin-bottom: .5rem;
+}
+.d6 .profile-name { color: #fff; }
+.xh .profile-name { color: #fff; }
+
+.profile-debut {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--fg2);
+  letter-spacing: .1em;
+  margin-bottom: 2rem;
+}
+
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+.meta-row {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 1rem;
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--border);
+  font-size: .85rem;
+}
+.meta-key {
+  color: var(--fg2);
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  padding-top: .1rem;
+}
+.meta-val { color: var(--fg); font-weight: 400; }
+
+.members-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.5rem;
+}
+.member-chip {
+  font-size: .75rem;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  transition: all .2s;
+}
+.d6 .member-chip { background: rgba(77,127,255,.15); color: #aac0ff; border: 1px solid rgba(77,127,255,.3); }
+.d6 .member-chip:hover { background: rgba(77,127,255,.28); color: #ccd8ff; }
+.xh .member-chip { background: rgba(0,232,170,.12); color: #88ffdd; border: 1px solid rgba(0,232,170,.25); }
+.xh .member-chip:hover { background: rgba(0,232,170,.22); color: #bbffee; }
+
+/* ── STATS SECTION ── */
+.stats-section { padding: 8rem 0; }
+
+.stats-marquee-wrap {
+  overflow: hidden;
+  margin-bottom: 5rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.2rem 0;
+}
+.stats-marquee {
+  display: flex;
+  gap: 3rem;
+  animation: marquee 18s linear infinite;
+  white-space: nowrap;
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-item {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  color: var(--fg2);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.marquee-item .hi { color: var(--d6-bright); }
+.marquee-item .hi.xh { color: var(--xh-bright); }
+.marquee-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border2); flex-shrink: 0; }
+
+.big-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin-bottom: 5rem;
+}
+.stat-box {
+  background: var(--bg2);
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: background .25s, transform .25s;
+}
+.stat-box:hover { background: var(--bg3); transform: translateY(-3px); }
+.stat-box::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+}
+.stat-box.d6::after { background: linear-gradient(90deg, transparent, var(--d6-bright), transparent); opacity: 0; transition: opacity .3s; }
+.stat-box.xh::after { background: linear-gradient(90deg, transparent, var(--xh-bright), transparent); opacity: 0; transition: opacity .3s; }
+.stat-box:hover::after { opacity: 1; }
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  letter-spacing: .12em;
+  color: var(--fg2);
+  margin-bottom: .75rem;
+}
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  line-height: 1;
+  margin-bottom: .4rem;
+}
+.stat-box.d6 .stat-num {
+  color: var(--d6-bright);
+  text-shadow: 0 0 30px rgba(77,127,255,.5);
+}
+.stat-box.xh .stat-num {
+  color: var(--xh-bright);
+  text-shadow: 0 0 30px rgba(0,232,170,.4);
+}
+
+.stat-desc {
+  font-size: .8rem;
+  color: var(--fg2);
+  line-height: 1.5;
+}
+
+/* ── COMPARE SECTION ── */
+.compare-section { padding: 8rem 0; background: var(--bg2); }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.compare-table th, .compare-table td {
+  padding: 1.1rem 1.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: .88rem;
+}
+.compare-table th {
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .12em;
+  color: var(--fg2);
+  padding-top: .8rem;
+  padding-bottom: .8rem;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+.compare-table th:nth-child(2) { color: var(--d6-bright); }
+.compare-table th:nth-child(3) { color: var(--xh-bright); }
+.compare-table tr:hover td { background: rgba(255,255,255,.03); }
+.compare-table td:first-child {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  color: var(--fg2);
+  width: 160px;
+}
+.compare-table td:nth-child(2) { color: #c8d8ff; }
+.compare-table td:nth-child(3) { color: #a8f0de; }
+
+/* ── CONCERT SECTION ── */
+.concert-section { padding: 8rem 0; }
+
+.concert-timeline {
+  position: relative;
+  padding-left: 3rem;
+}
+.concert-timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--d6), var(--xh));
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 2.5rem;
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -3.5rem;
+  top: .6rem;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 2px solid;
+}
+.timeline-item.d6::before { border-color: var(--d6); background: var(--bg); }
+.timeline-item.xh::before { border-color: var(--xh); background: var(--bg); }
+
+.tl-date {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  color: var(--fg2);
+  padding-top: .15rem;
+}
+.tl-content {}
+.tl-venue {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--fg);
+  margin-bottom: .25rem;
+}
+.tl-detail { font-size: .82rem; color: var(--fg2); }
+.tl-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  padding: 3px 9px;
+  border-radius: 2px;
+  margin-top: .4rem;
+}
+.tl-pill.d6 { background: rgba(77,127,255,.18); color: var(--d6-bright); border: 1px solid rgba(77,127,255,.3); }
+.tl-pill.xh { background: rgba(0,232,170,.14); color: var(--xh-bright); border: 1px solid rgba(0,232,170,.28); }
+
+/* ── PROMO SECTION ── */
+.promo-section { padding: 8rem 0; background: var(--bg2); }
+
+.promo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+}
+
+.promo-side-title {
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .18em;
+  margin-bottom: 2rem;
+  padding-bottom: .8rem;
+  border-bottom: 1px solid var(--border);
+}
+.promo-side-title.d6 { color: var(--d6-bright); }
+.promo-side-title.xh { color: var(--xh-bright); }
+
+.promo-item {
+  margin-bottom: 2rem;
+  padding: 1.2rem 1.2rem 1.2rem 1.4rem;
+  border-left: 2px solid var(--border2);
+  transition: border-color .2s, background .2s;
+  border-radius: 0 6px 6px 0;
+}
+.promo-item:hover { border-color: var(--d6-bright); background: rgba(77,127,255,.05); }
+.promo-side-title.xh ~ .promo-item:hover { border-color: var(--xh-bright); background: rgba(0,232,170,.04); }
+
+.promo-label {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  color: var(--fg2);
+  margin-bottom: .5rem;
+  font-weight: 700;
+}
+.promo-text { font-size: .9rem; color: var(--fg2); line-height: 1.75; }
+
+/* ── OUTLOOK SECTION ── */
+.outlook-section { padding: 8rem 0; }
+
+.outlook-card {
+  background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+  border: 1px solid var(--border2);
+  padding: 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.outlook-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--d6-bright), #9966ff, var(--xh-bright));
+}
+.outlook-card::after {
+  content: 'STUDIO J';
+  position: absolute;
+  right: -2rem;
+  bottom: -1rem;
+  font-family: var(--font-display);
+  font-size: 8rem;
+  color: rgba(255,255,255,.04);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.outlook-text {
+  font-size: 1.15rem;
+  color: var(--fg);
+  line-height: 1.9;
+  max-width: 780px;
+  margin-bottom: 3rem;
+}
+
+.outlook-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.outlook-point {
+  padding: 1.5rem;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border2);
+  border-top: 2px solid;
+  transition: transform .25s, background .25s;
+}
+.outlook-point:hover { transform: translateY(-4px); background: rgba(255,255,255,.07); }
+.outlook-point:nth-child(1) { border-top-color: var(--d6-bright); }
+.outlook-point:nth-child(2) { border-top-color: var(--xh-bright); }
+.outlook-point:nth-child(3) { border-top-color: #aa88ff; }
+.op-title {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .1em;
+  color: var(--fg2);
+  margin-bottom: .7rem;
+  font-weight: 700;
+}
+.op-text { font-size: .88rem; color: var(--fg2); line-height: 1.65; }
+
+/* ── FOOTER ── */
+footer {
+  padding: 3rem;
+  border-top: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+.footer-logo .d6 { color: var(--d6-bright); }
+.footer-logo .xh { color: var(--xh-bright); }
+.footer-meta {
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  letter-spacing: .1em;
+  color: var(--fg2);
+  text-align: right;
+  line-height: 1.8;
+}
+
+/* ── CHART BAR ── */
+.bar-chart { margin-top: 3rem; }
+.bar-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+.bar-name {
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .06em;
+  color: var(--fg2);
+  width: 130px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.bar-track {
+  flex: 1;
+  height: 22px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: width 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.bar-fill.d6 { background: linear-gradient(90deg, #1a3a99, var(--d6)); color: #c0d0ff; }
+.bar-fill.xh { background: linear-gradient(90deg, #008c68, var(--xh)); color: #c0fff4; }
+.bar-fill.gray { background: linear-gradient(90deg, #333, #666); color: #bbb; }
+
+/* ── CHART WRAPPER ── */
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  margin-top: 4rem;
+}
+
+/* ── REVEAL ANIMATION ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .container { padding: 0 1.5rem; }
+  .profile-grid { grid-template-columns: 1fr; }
+  .profile-card { padding: 2rem; }
+  .big-stats { grid-template-columns: 1fr 1fr; }
+  .compare-table td, .compare-table th { padding: .7rem .8rem; font-size: .78rem; }
+  .chart-row { grid-template-columns: 1fr; gap: 2rem; }
+  .promo-grid { grid-template-columns: 1fr; }
+  .outlook-points { grid-template-columns: 1fr; }
+  .outlook-card { padding: 2rem; }
+  footer { flex-direction: column; text-align: center; }
+  .footer-meta { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">STUDIO<span>J</span> · ANALYSIS</div>
+  <ul class="nav-links">
+    <li><a href="#profile">프로필</a></li>
+    <li><a href="#stats">성과</a></li>
+    <li><a href="#compare">비교</a></li>
+    <li><a href="#concert">콘서트</a></li>
+    <li><a href="#promo">프로모션</a></li>
+    <li><a href="#outlook">전망</a></li>
+  </ul>
+  <div class="nav-badge">2026.03</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow-d6"></div>
+  <div class="hero-glow-xh"></div>
+  <div class="hero-glow-mid"></div>
+  <canvas id="particles" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.5"></canvas>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">JYP ENTERTAINMENT · STUDIO J</div>
+    <h1 class="hero-title">
+      <span class="d6">DAY6</span>
+      <span class="amp">&</span>
+      <span class="xh">Xdinary<br>Heroes</span>
+    </h1>
+    <p class="hero-sub">K-팝 밴드 씬을 선도하는 두 그룹의 공통점, 차이점, 음반 성과, 프로모션 전략, 글로벌 확장에 대한 종합 분석</p>
+    <div class="hero-tags">
+      <span class="tag">밀리언셀러</span>
+      <span class="tag">Studio J</span>
+      <span class="tag">월드투어</span>
+      <span class="tag">K-밴드</span>
+      <span class="tag">Lollapalooza 2025</span>
+      <span class="tag">고양 스타디움</span>
+    </div>
+  </div>
+  <div class="hero-scroll">SCROLL</div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="profile-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">01</span>
+      <h2 class="section-title">그룹 프로필</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="profile-grid reveal">
+      <div class="profile-card d6">
+        <div class="accent-number">4</div>
+        <div class="profile-badge">BOY BAND · 4 MEMBERS</div>
+        <div class="profile-name">DAY6</div>
+        <div class="profile-debut">DEBUT · 2015. 09. 07 · JYP ENTERTAINMENT</div>
+        <div class="profile-meta">
+          <div class="meta-row"><div class="meta-key">팬덤</div><div class="meta-val">My Day (마이데이)</div></div>
+          <div class="meta-row"><div class="meta-key">음악 스타일</div><div class="meta-val">모던 록, 팝 록, 어쿠스틱, 서정적 일상 묘사</div></div>
+          <div class="meta-row"><div class="meta-key">대표곡</div><div class="meta-val">You Were Beautiful, Congratulations, Melt Down, HAPPY</div></div>
+          <div class="meta-row"><div class="meta-key">특징</div><div class="meta-val">JYP 최초 밴드, 전원 보컬 가능, 매달 신곡 발매 프로젝트</div></div>
+        </div>
+        <div class="members-row">
+          <span class="member-chip">성진 · 기타</span>
+          <span class="member-chip">Young K · 베이스</span>
+          <span class="member-chip">원필 · 건반</span>
+          <span class="member-chip">도운 · 드럼</span>
+        </div>
+      </div>
+      <div class="profile-card xh">
+        <div class="accent-number">6</div>
+        <div class="profile-badge">BOY BAND · 6 MEMBERS</div>
+        <div class="profile-name">Xdinary Heroes</div>
+        <div class="profile-debut">DEBUT · 2021. 12. 06 · STUDIO J</div>
+        <div class="profile-meta">
+          <div class="meta-row"><div class="meta-key">팬덤</div><div class="meta-val">Villains (빌런스)</div></div>
+          <div class="meta-row"><div class="meta-key">음악 스타일</div><div class="meta-val">헤비 록, 팝-펑크, 얼터너티브, 장르 용광로</div></div>
+          <div class="meta-row"><div class="meta-key">대표곡</div><div class="meta-val">Happy Death Day, Little Things, Freakin' Bad, Beautiful Life</div></div>
+          <div class="meta-row"><div class="meta-key">특징</div><div class="meta-val">♭form 세계관, Z세대 타겟, 글로벌 페스티벌 진출</div></div>
+        </div>
+        <div class="members-row">
+          <span class="member-chip">건일 · 드럼</span>
+          <span class="member-chip">정수 · 건반</span>
+          <span class="member-chip">가온 · 기타</span>
+          <span class="member-chip">O.de · 건반</span>
+          <span class="member-chip">Jun Han · 기타</span>
+          <span class="member-chip">주연 · 베이스</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats" class="stats-section">
+  <div class="stats-marquee-wrap">
+    <div class="stats-marquee">
+      <span class="marquee-item"><span class="hi">DAY6</span> 누적 판매 135만+ 장<span class="marquee-dot"></span></span>
+      <span class="marquee-item">밀리언셀러 보이 록밴드 최초 (2024)<span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span class="hi xh">Xdinary Heroes</span> Billboard World Albums #14<span class="marquee-dot"></span></span>
+      <span class="marquee-item">고척 스카이돔 K-팝 밴드 최초 단독<span class="marquee-dot"></span></span>
+      <span class="marquee-item">Lollapalooza 2025 공식 라인업<span class="marquee-dot"></span></span>
+      <span class="marquee-item">3rd 월드투어 23개국 45회<span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span class="hi">DAY6</span> 누적 판매 135만+ 장<span class="marquee-dot"></span></span>
+      <span class="marquee-item">밀리언셀러 보이 록밴드 최초 (2024)<span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span class="hi xh">Xdinary Heroes</span> Billboard World Albums #14<span class="marquee-dot"></span></span>
+      <span class="marquee-item">고척 스카이돔 K-팝 밴드 최초 단독<span class="marquee-dot"></span></span>
+      <span class="marquee-item">Lollapalooza 2025 공식 라인업<span class="marquee-dot"></span></span>
+      <span class="marquee-item">3rd 월드투어 23개국 45회<span class="marquee-dot"></span></span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">02</span>
+      <h2 class="section-title">음반 성과</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="big-stats reveal">
+      <div class="stat-box d6">
+        <div class="stat-label">DAY6 · 누적 판매</div>
+        <div class="stat-num">135만+</div>
+        <div class="stat-desc">Circle Chart 기준<br>밀리언셀러 달성</div>
+      </div>
+      <div class="stat-box d6">
+        <div class="stat-label">DAY6 · 2025 판매량</div>
+        <div class="stat-num">35.4만</div>
+        <div class="stat-desc">자체 최고 기록<br>'The Decade' 초동 9만</div>
+      </div>
+      <div class="stat-box xh">
+        <div class="stat-label">XH · Billboard</div>
+        <div class="stat-num">#12</div>
+        <div class="stat-desc">World Digital Songs<br>데뷔 싱글 진입</div>
+      </div>
+      <div class="stat-box xh">
+        <div class="stat-label">XH · YouTube</div>
+        <div class="stat-num">1,100만</div>
+        <div class="stat-desc">Little Things MV<br>누적 조회수</div>
+      </div>
+    </div>
+
+    <div class="chart-row reveal">
+      <div>
+        <div class="bar-chart">
+          <div style="font-family:var(--font-mono);font-size:.68rem;letter-spacing:.12em;color:var(--fg3);margin-bottom:1.5rem;">DAY6 · 주요 음반 판매 지표</div>
+          <div class="bar-item"><div class="bar-name">2025 판매량</div><div class="bar-track"><div class="bar-fill d6" style="width:0%" data-width="100%">35.4만 장</div></div></div>
+          <div class="bar-item"><div class="bar-name">2024 판매량</div><div class="bar-track"><div class="bar-fill d6" style="width:0%" data-width="87%">30.9만 장</div></div></div>
+          <div class="bar-item"><div class="bar-name">'The Decade' 초동</div><div class="bar-track"><div class="bar-fill d6" style="width:0%" data-width="90%">하루 9만 장</div></div></div>
+          <div class="bar-item"><div class="bar-name">'Band Aid' 초동</div><div class="bar-track"><div class="bar-fill d6" style="width:0%" data-width="44%">하루 4만 장</div></div></div>
+          <div class="bar-item"><div class="bar-name">iTunes 1위 국가</div><div class="bar-track"><div class="bar-fill gray" style="width:0%" data-width="60%">9개국+</div></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="bar-chart">
+          <div style="font-family:var(--font-mono);font-size:.68rem;letter-spacing:.12em;color:var(--fg3);margin-bottom:1.5rem;">Xdinary Heroes · Billboard 차트 진입</div>
+          <div class="bar-item"><div class="bar-name">World Songs</div><div class="bar-track"><div class="bar-fill xh" style="width:0%" data-width="88%">#12 데뷔</div></div></div>
+          <div class="bar-item"><div class="bar-name">World Albums</div><div class="bar-track"><div class="bar-fill xh" style="width:0%" data-width="72%">#14</div></div></div>
+          <div class="bar-item"><div class="bar-name">Heatseekers</div><div class="bar-track"><div class="bar-fill xh" style="width:0%" data-width="68%">#19</div></div></div>
+          <div class="bar-item"><div class="bar-name">YouTube 조회수</div><div class="bar-track"><div class="bar-fill xh" style="width:0%" data-width="55%">1,100만 뷰</div></div></div>
+          <div class="bar-item"><div class="bar-name">미니앨범 수</div><div class="bar-track"><div class="bar-fill gray" style="width:0%" data-width="50%">7장</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="compare" class="compare-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">03</span>
+      <h2 class="section-title">공통점 & 차이점</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="reveal" style="overflow-x:auto">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>DAY6</th>
+            <th>Xdinary Heroes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>데뷔</td><td>2015년 9월 7일</td><td>2021년 12월 6일</td></tr>
+          <tr><td>소속</td><td>JYP / Studio J</td><td>JYP / Studio J</td></tr>
+          <tr><td>멤버</td><td>4인 (성진·Young K·원필·도운)</td><td>6인 (건일·정수·가온·O.de·Jun Han·주연)</td></tr>
+          <tr><td>팬덤</td><td>My Day</td><td>Villains</td></tr>
+          <tr><td>음악 색깔</td><td>서정적 모던 록, 일상·감성</td><td>헤비 록·팝-펑크, Z세대 솔직함</td></tr>
+          <tr><td>세계관</td><td>직접적 감성 전달</td><td>♭form 세계관, 록스타 서사</td></tr>
+          <tr><td>공연 규모</td><td>고양 스타디움 (국내 밴드 최초)</td><td>브루클린 파라마운트, 올림픽홀</td></tr>
+          <tr><td>글로벌</td><td>23개국 45회 월드투어</td><td>Lollapalooza 2025 공식 라인업</td></tr>
+          <tr><td>앨범 성과</td><td>135만+ 밀리언셀러</td><td>Billboard World Albums #14</td></tr>
+          <tr><td>연차 (2025)</td><td>10년차</td><td>4년차</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:1.5rem;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;color:var(--fg3);padding:1rem;border-left:2px solid var(--border);" class="reveal">
+      공통 — JYP / Studio J 소속 · 직접 연주 밴드 · 자작곡 데뷔 · 음악 우선 철학 · 라이브 공연 중심 · 글로벌 팬덤
+    </div>
+  </div>
+</section>
+
+<!-- CONCERT -->
+<section id="concert" class="concert-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">04</span>
+      <h2 class="section-title">콘서트 · 투어</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-row reveal">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:.68rem;letter-spacing:.15em;color:#6699ff;margin-bottom:2rem;">DAY6 · 공연 성장사</div>
+        <div class="concert-timeline">
+          <div class="timeline-item d6"><div class="tl-date">2015</div><div class="tl-content"><div class="tl-venue">Yes24 Move Hall</div><div class="tl-detail">약 1,000석 소극장 · JYP 최초 밴드 데뷔</div><span class="tl-pill d6">출발점</span></div></div>
+          <div class="timeline-item d6"><div class="tl-date">2024.04</div><div class="tl-content"><div class="tl-venue">잠실 실내체육관</div><div class="tl-detail">약 34,000명 · 완전체 복귀 콘서트</div><span class="tl-pill d6">완전체 복귀</span></div></div>
+          <div class="timeline-item d6"><div class="tl-date">2024.09</div><div class="tl-content"><div class="tl-venue">Inspire Arena (인천)</div><div class="tl-detail">약 40,000명 · 3rd 월드투어 개막</div><span class="tl-pill d6">월드투어</span></div></div>
+          <div class="timeline-item d6"><div class="tl-date">2024.12</div><div class="tl-content"><div class="tl-venue">고척 스카이돔</div><div class="tl-detail">38,000명 ×2일 · K-팝 밴드 최초</div><span class="tl-pill d6">역사 기록</span></div></div>
+          <div class="timeline-item d6"><div class="tl-date">2025.05</div><div class="tl-content"><div class="tl-venue">KSPO 돔</div><div class="tl-detail">16,000명 ×6회 = 96,000명</div></div></div>
+          <div class="timeline-item d6"><div class="tl-date">2025.08</div><div class="tl-content"><div class="tl-venue">고양 스타디움</div><div class="tl-detail">국내 밴드 최초 야외 스타디움</div><span class="tl-pill d6">국내 밴드 최초</span></div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono);font-size:.68rem;letter-spacing:.15em;color:var(--xh);margin-bottom:2rem;">XDINARY HEROES · 글로벌 확장</div>
+        <div class="concert-timeline">
+          <div class="timeline-item xh"><div class="tl-date">2022.12</div><div class="tl-content"><div class="tl-venue">Stage ♭ : Overture</div><div class="tl-detail">데뷔 1주년 서울 단독 콘서트</div><span class="tl-pill xh">첫 단독</span></div></div>
+          <div class="timeline-item xh"><div class="tl-date">2023</div><div class="tl-content"><div class="tl-venue">1st 월드투어 Break the Brake</div><div class="tl-detail">파리·런던·프랑크푸르트·마드리드·밀라노·바르샤바</div><span class="tl-pill xh">유럽 6개 도시</span></div></div>
+          <div class="timeline-item xh"><div class="tl-date">2024.03</div><div class="tl-content"><div class="tl-venue">아시아 투어</div><div class="tl-detail">자카르타·타이베이·싱가포르·마닐라·방콕</div></div></div>
+          <div class="timeline-item xh"><div class="tl-date">2024.07</div><div class="tl-content"><div class="tl-venue">미국 첫 단독 공연</div><div class="tl-detail">LA·뉴욕 3회 전석 매진</div><span class="tl-pill xh">미국 상륙</span></div></div>
+          <div class="timeline-item xh"><div class="tl-date">2025.05</div><div class="tl-content"><div class="tl-venue">서울 올림픽홀</div><div class="tl-detail">2nd 월드투어 Beautiful Mind 개막 · 4일 매진</div><span class="tl-pill xh">2nd 월드투어</span></div></div>
+          <div class="timeline-item xh"><div class="tl-date">2025.07</div><div class="tl-content"><div class="tl-venue">Lollapalooza 2025</div><div class="tl-detail">글로벌 메이저 페스티벌 공식 라인업</div><span class="tl-pill xh">글로벌 페스티벌</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMO -->
+<section id="promo" class="promo-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">05</span>
+      <h2 class="section-title">프로모션 전략</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="promo-grid reveal">
+      <div>
+        <div class="promo-side-title d6">DAY6 · PROMOTION STRATEGY</div>
+        <div class="promo-item">
+          <div class="promo-label">01 · EVERY DAY6 (2017)</div>
+          <div class="promo-text">매달 신곡 발매라는 파격적 프로젝트. 음악 자체로 존재감을 각인시키는 전략으로, 밴드가 아이돌 시장에서 독보적 위치를 확보한 핵심 계기.</div>
+        </div>
+        <div class="promo-item">
+          <div class="promo-label">02 · 역주행 마케팅</div>
+          <div class="promo-text">별도 마케팅 없이 'You Were Beautiful', 'Congratulations' 등이 2024년 Melon TOP100에 재진입. 음악의 질 자체가 구전 확산력을 가진다는 것을 증명.</div>
+        </div>
+        <div class="promo-item">
+          <div class="promo-label">03 · 예능 출연 (복귀 이후)</div>
+          <div class="promo-text">군 복귀 후 예능 프로그램에 적극 출연하며 일반 대중과의 접점 확장. 기존 밴드 팬덤을 넘어 주류 미디어 가시성 확보.</div>
+        </div>
+        <div class="promo-item">
+          <div class="promo-label">04 · The Present 시리즈</div>
+          <div class="promo-text">2017년부터 이어진 연말 단독 콘서트 브랜드. 2024년 고척 스카이돔으로 확장하며 팬과의 연례 소통 채널로 자리잡음.</div>
+        </div>
+      </div>
+      <div>
+        <div class="promo-side-title xh">XDINARY HEROES · PROMOTION STRATEGY</div>
+        <div class="promo-item">
+          <div class="promo-label">01 · 2024 Xperiment Project</div>
+          <div class="promo-text">'Closed Beta' 콘서트 시리즈 + 'Open Beta' 디지털 싱글 시리즈 병행. 음악과 공연이 유기적으로 연결되는 프로모션 구조.</div>
+        </div>
+        <div class="promo-item">
+          <div class="promo-label">02 · ♭form 세계관 스토리텔링</div>
+          <div class="promo-text">음반·뮤직비디오·콘텐츠가 하나의 세계관으로 연결. 팬들을 단순 청취자가 아닌 세계관 참여자로 만드는 전략.</div>
+        </div>
+        <div class="promo-item">
+          <div class="promo-label">03 · 글로벌 페스티벌 참여</div>
+          <div class="promo-text">Lollapalooza 2025 합류로 K-팝 팬덤을 넘어 서구권 록 팬층에 직접 접근. 가장 빠른 글로벌 입지 확장 방식.</div>
+        </div>
+        <div class="promo-item">
+          <div class="promo-label">04 · 디지털 플랫폼 중심</div>
+          <div class="promo-text">YouTube, Instagram, TikTok 적극 활용. 'Little Things' MV 1,100만 뷰 이상으로 디지털 전략의 성과를 입증.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTLOOK -->
+<section id="outlook" class="outlook-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">06</span>
+      <h2 class="section-title">종합 전망</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="outlook-card reveal">
+      <p class="outlook-text">DAY6와 Xdinary Heroes는 서로 다른 음악적 색깔과 활동 시기에도 불구하고, Studio J라는 공통된 철학 아래 K-팝 밴드 씬을 양분하고 있다. DAY6는 10년의 내공으로 국내 최대 공연장을 채우는 검증된 밀리언셀러 밴드로 자리를 굳혔고, Xdinary Heroes는 글로벌 페스티벌 참여와 미국 투어를 통해 빠른 속도로 국제 무대를 장악하고 있다.</p>
+      <div class="outlook-points">
+        <div class="outlook-point">
+          <div class="op-title">DAY6 · 현재 위치</div>
+          <div class="op-text">국내 밴드 씬 주도적 존재. 10년 내공 + 완전체 복귀 시너지로 2024~2025년 폭발적 성장. 밀리언셀러 + 고양 스타디움 달성.</div>
+        </div>
+        <div class="outlook-point">
+          <div class="op-title">Xdinary Heroes · 궤도</div>
+          <div class="op-text">데뷔 4년차에 Lollapalooza 진출. K-팝 밴드 차세대 글로벌 주자. 서구권 록 팬층으로 빠른 확장 중.</div>
+        </div>
+        <div class="outlook-point">
+          <div class="op-title">Studio J · 방향성</div>
+          <div class="op-text">JYP를 K-팝 밴드 파워하우스로 포지셔닝. 두 그룹 동시 성장으로 밴드 장르 가능성 증명. 세 번째 밴드 기대감 상승.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span class="d6">DAY6</span> × <span class="xh">X.Heroes</span></div>
+  <div class="footer-meta">
+    JYP Entertainment · Studio J<br>
+    종합 분석 보고서 · 2026년 3월
+  </div>
+</footer>
+
+<script>
+// Reveal on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      e.target.querySelectorAll('.bar-fill[data-width]').forEach((bar, i) => {
+        setTimeout(() => { bar.style.width = bar.dataset.width; }, i * 120);
+      });
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Staggered hero entrance
+window.addEventListener('load', () => {
+  const heroEls = document.querySelectorAll('.hero-eyebrow, .hero-title, .hero-sub, .hero-tags, .hero-scroll');
+  heroEls.forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .9s ease, transform .9s ease';
+    setTimeout(() => { el.style.opacity = '1'; el.style.transform = 'none'; }, 300 + i * 160);
+  });
+});
+
+// Particle canvas
+(function() {
+  const canvas = document.getElementById('particles');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, pts = [];
+  const N = 55;
+  const colors = ['rgba(77,127,255,', 'rgba(0,232,170,', 'rgba(160,100,255,'];
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function init() {
+    pts = [];
+    for (let i = 0; i < N; i++) {
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      pts.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.6 + 0.4,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        color: c,
+        alpha: Math.random() * 0.5 + 0.2
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Draw connection lines
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const dx = pts[i].x - pts[j].x;
+        const dy = pts[i].y - pts[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 130) {
+          const op = (1 - dist/130) * 0.12;
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.strokeStyle = `rgba(150,150,255,${op})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    // Draw dots
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + p.alpha + ')';
+      ctx.fill();
+    });
+  }
+
+  function update() {
+    pts.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    });
+  }
+
+  function loop() {
+    draw();
+    update();
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  init();
+  loop();
+  window.addEventListener('resize', () => { resize(); init(); });
+})();
+
+// Nav link highlight on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) cur = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--fg)' : '';
+  });
+});
+</script>
+</body>
+</html>
